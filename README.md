@@ -1,3 +1,5 @@
+https://69a12259f79da840d57b08fc--preeminent-pudding-c2c8b3.netlify.app/
+
 # 🏥 PulseCore – Hospital Management System
 
 PulseCore is a modern, role-based Hospital Management System (HMS) built using HTML, CSS, and JavaScript.  
