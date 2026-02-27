@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseCore HMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0612;
+  --bg2: #0f0a1a;
+  --glass: rgba(255,255,255,0.04);
+  --glass2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --violet: #7c3aed;
+  --violet-l: #a855f7;
+  --violet-ll: #c084fc;
+  --pink: #ec4899;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --sky: #38bdf8;
+  --text: #f1ecff;
+  --muted: #7c6fa0;
+  --muted2: #9d8fc4;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG MESH */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 800px 600px at 20% 0%, rgba(124,58,237,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 500px at 80% 100%, rgba(236,72,153,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 400px at 50% 50%, rgba(56,189,248,0.04) 0%, transparent 60%);
+}
+
+/* ======================== LOGIN ======================== */
+#loginScreen{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+}
+#loginScreen.hidden{display:none}
+
+.login-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lp-ring{
+  position:absolute;border-radius:50%;border:1px solid;
+  animation:ringPulse 4s ease-in-out infinite;
+}
+.lp-ring:nth-child(1){width:600px;height:600px;top:-200px;left:-200px;border-color:rgba(124,58,237,0.15);animation-delay:0s}
+.lp-ring:nth-child(2){width:400px;height:400px;bottom:-100px;right:-100px;border-color:rgba(236,72,153,0.12);animation-delay:1.5s}
+.lp-ring:nth-child(3){width:300px;height:300px;top:40%;right:10%;border-color:rgba(56,189,248,0.1);animation-delay:0.8s}
+@keyframes ringPulse{0%,100%{opacity:0.4;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+
+/* Floating hex shapes */
+.hex-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hex{position:absolute;opacity:0.03;animation:hexFloat 12s ease-in-out infinite}
+@keyframes hexFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-40px) rotate(20deg)}}
+
+.login-container{
+  position:relative;z-index:1;display:grid;grid-template-columns:420px 380px;
+  min-height:600px;border-radius:24px;overflow:hidden;
+  border:1px solid var(--border2);
+  box-shadow:0 50px 100px rgba(0,0,0,0.5),0 0 0 1px rgba(124,58,237,0.1),inset 0 1px 0 rgba(255,255,255,0.05);
+  animation:loginEntrance 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes loginEntrance{from{opacity:0;transform:scale(0.94) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.login-visual{
+  background:linear-gradient(135deg,#1a0a2e 0%,#2d0d4e 40%,#1a1040 100%);
+  padding:48px 40px;display:flex;flex-direction:column;position:relative;overflow:hidden;
+}
+.login-visual::after{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.lv-brand{margin-bottom:40px;position:relative;z-index:1}
+.lv-logo{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.lv-logo span{background:linear-gradient(135deg,var(--violet-ll),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lv-sub{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+
+.lv-title{font-size:30px;font-weight:700;line-height:1.2;margin-bottom:12px;position:relative;z-index:1}
+.lv-desc{font-size:14px;color:rgba(255,255,255,0.4);line-height:1.7;margin-bottom:40px;position:relative;z-index:1}
+
+.role-pills{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;flex:1}
+.role-pill{
+  border:1px solid rgba(255,255,255,0.08);border-radius:14px;
+  padding:14px 18px;cursor:pointer;transition:all 0.25s;
+  display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.03);
+}
+.role-pill:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.15);transform:translateX(3px)}
+.role-pill.active{border-color:rgba(124,58,237,0.5);background:rgba(124,58,237,0.12)}
+.role-pill[data-r="doctor"].active{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.1)}
+.role-pill[data-r="patient"].active{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.1)}
+.rp-icon{
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;background:rgba(255,255,255,0.06);
+}
+.role-pill.active[data-r="admin"] .rp-icon{background:rgba(124,58,237,0.25)}
+.role-pill.active[data-r="doctor"] .rp-icon{background:rgba(16,185,129,0.2)}
+.role-pill.active[data-r="patient"] .rp-icon{background:rgba(245,158,11,0.2)}
+.rp-info .rp-name{font-size:14px;font-weight:600}
+.rp-info .rp-desc{font-size:11px;color:rgba(255,255,255,0.35);margin-top:1px}
+.rp-check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.2s}
+.role-pill.active .rp-check{background:var(--violet);border-color:var(--violet);color:#fff}
+.role-pill[data-r="doctor"].active .rp-check{background:var(--emerald);border-color:var(--emerald)}
+.role-pill[data-r="patient"].active .rp-check{background:var(--amber);border-color:var(--amber)}
+
+.lv-secure{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,0.25);margin-top:auto;padding-top:24px;border-top:1px solid rgba(255,255,255,0.06);position:relative;z-index:1}
+
+/* Right form panel */
+.login-form-panel{
+  background:rgba(15,10,26,0.95);backdrop-filter:blur(20px);
+  padding:48px 40px;display:flex;flex-direction:column;justify-content:center;
+}
+.lf-title{font-size:26px;font-weight:700;margin-bottom:4px}
+.lf-sub{font-size:13px;color:var(--muted2);margin-bottom:28px}
+
+.demo-box{
+  background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);
+  border-radius:12px;padding:14px 16px;margin-bottom:24px;
+}
+.demo-box.green{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.2)}
+.demo-box.amber{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2)}
+.demo-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.demo-row{display:flex;justify-content:space-between;margin-bottom:3px;font-size:12px}
+.demo-k{color:var(--muted)}
+.demo-v{font-family:'JetBrains Mono',monospace;color:var(--violet-ll);cursor:pointer;transition:color 0.2s}
+.demo-v:hover{color:white}
+.demo-box.green .demo-v{color:var(--emerald)}
+.demo-box.amber .demo-v{color:var(--amber)}
+.demo-hint{font-size:10px;color:var(--muted);margin-top:6px}
+
+.lf-inputs{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+.input-grp{position:relative}
+.input-grp label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.lf-input{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 16px 12px 42px;color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:all 0.2s;
+}
+.lf-input:focus{border-color:rgba(124,58,237,0.6);background:rgba(124,58,237,0.06);box-shadow:0 0 0 3px rgba(124,58,237,0.1)}
+.lf-input::placeholder{color:var(--muted)}
+.input-ico{position:absolute;left:14px;bottom:13px;font-size:15px;color:var(--muted)}
+.pass-eye{position:absolute;right:14px;bottom:13px;cursor:pointer;color:var(--muted);font-size:14px}
+.pass-eye:hover{color:var(--text)}
+
+.lf-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13px}
+.lf-remember{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
+.lf-remember input{accent-color:var(--violet)}
+.lf-forgot{color:var(--violet-ll);cursor:pointer}
+.lf-forgot:hover{text-decoration:underline}
+
+.lf-err{
+  background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:#fb7185;
+  display:none;margin-bottom:14px;animation:shake 0.3s ease;
+}
+.lf-err.show{display:block}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.btn-signin{
+  width:100%;padding:14px;border-radius:12px;font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;border:none;
+  background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;
+  transition:all 0.25s;letter-spacing:0.3px;position:relative;overflow:hidden;
+}
+.btn-signin::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);opacity:0;transition:opacity 0.2s}
+.btn-signin:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(124,58,237,0.4)}
+.btn-signin:hover::before{opacity:1}
+.btn-signin.green{background:linear-gradient(135deg,var(--emerald),#06b6d4)}
+.btn-signin.amber{background:linear-gradient(135deg,var(--amber),var(--rose))}
+.spinner2{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin2 0.6s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin2{to{transform:rotate(360deg)}}
+
+/* ======================== APP SHELL ======================== */
+#appShell{display:none}
+#appShell.visible{display:block}
+
+/* TOP NAV */
+.topnav{
+  position:fixed;top:0;left:0;right:0;height:62px;z-index:200;
+  background:rgba(10,6,18,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:0;
+}
+.tn-brand{display:flex;align-items:center;gap:10px;margin-right:32px}
+.tn-logo{font-size:18px;font-weight:800;letter-spacing:-0.3px}
+.tn-logo span{background:linear-gradient(135deg,var(--violet-ll),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pulse-ring{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 rgba(16,185,129,0.4);animation:pulseRing 2s infinite}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(16,185,129,0.4)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+
+.tn-tabs{display:flex;align-items:center;gap:2px;flex:1}
+.tn-tab{
+  display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;
+  font-size:13px;font-weight:500;color:var(--muted2);cursor:pointer;transition:all 0.2s;
+  border:1px solid transparent;white-space:nowrap;
+}
+.tn-tab:hover{color:var(--text);background:var(--glass2)}
+.tn-tab.active{color:#fff;background:rgba(124,58,237,0.2);border-color:rgba(124,58,237,0.3)}
+.tn-tab .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tn-tab-count{background:rgba(124,58,237,0.3);color:var(--violet-ll);font-size:10px;padding:1px 6px;border-radius:10px;font-family:'JetBrains Mono',monospace}
+
+.tn-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.tn-search{
+  display:flex;align-items:center;gap:8px;background:var(--glass2);
+  border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:200px;
+}
+.tn-search input{background:none;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;width:100%}
+.tn-search input::placeholder{color:var(--muted)}
+.tn-icon-btn{
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--border);
+  background:var(--glass);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;font-size:15px;position:relative;
+}
+.tn-icon-btn:hover{background:var(--glass2);border-color:var(--border2)}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--rose);border-radius:50%;border:2px solid var(--bg)}
+.tn-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px;border-radius:8px;transition:background 0.2s;border:1px solid var(--border)}
+.tn-user:hover{background:var(--glass2)}
+.tn-av{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.tn-uname{font-size:13px;font-weight:600}
+.tn-urole{font-size:10px;color:var(--muted);margin-top:-1px}
+.role-tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.role-tag.admin{background:rgba(124,58,237,0.2);color:var(--violet-ll);border:1px solid rgba(124,58,237,0.3)}
+.role-tag.doctor{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.25)}
+.role-tag.patient{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.25)}
+.btn-logout2{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;
+  background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2);
+  color:#fb7185;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;
+}
+.btn-logout2:hover{background:rgba(244,63,94,0.15)}
+
+/* ======================== CONTENT ======================== */
+.app-body{margin-top:62px;padding:28px;min-height:calc(100vh - 62px)}
+
+.pg{display:none;animation:pgFade 0.3s ease}
+.pg.active{display:block}
+@keyframes pgFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.ph-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:2px}
+.ph-sub{font-size:13px;color:var(--muted2)}
+.ph-actions{display:flex;gap:10px;align-items:center}
+
+/* GLASS CARDS */
+.gc{
+  background:rgba(255,255,255,0.035);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+}
+.gc-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.gc-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.gc-body{padding:22px}
+
+/* STAT CARDS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.sc{
+  background:rgba(255,255,255,0.035);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:16px;padding:22px;
+  position:relative;overflow:hidden;cursor:default;transition:all 0.25s;
+}
+.sc:hover{transform:translateY(-3px);border-color:var(--border2)}
+.sc-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:0.5}
+.sc-icon{font-size:28px;margin-bottom:12px}
+.sc-label{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.sc-val{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;margin-bottom:4px}
+.sc-delta{font-size:12px;color:var(--muted2)}
+
+.v-sc .sc-glow{background:var(--violet)}
+.g-sc .sc-glow{background:var(--emerald)}
+.p-sc .sc-glow{background:var(--pink)}
+.a-sc .sc-glow{background:var(--amber)}
+.v-sc .sc-val{color:var(--violet-ll)}
+.g-sc .sc-val{color:var(--emerald)}
+.p-sc .sc-val{color:var(--pink)}
+.a-sc .sc-val{color:var(--amber)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--border)}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:10px 14px;font-family:'JetBrains Mono',monospace;font-weight:400}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04)}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background 0.15s}
+tbody tr:hover{background:rgba(255,255,255,0.03)}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:0.3px}
+.ch-v{background:rgba(124,58,237,0.2);color:var(--violet-ll)}
+.ch-g{background:rgba(16,185,129,0.15);color:#34d399}
+.ch-r{background:rgba(244,63,94,0.15);color:#fb7185}
+.ch-a{background:rgba(245,158,11,0.15);color:#fbbf24}
+.ch-s{background:rgba(56,189,248,0.15);color:var(--sky)}
+.ch-gray{background:rgba(255,255,255,0.06);color:var(--muted2)}
+
+/* BUTTONS */
+.btn2{padding:9px 18px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s}
+.btn2-v{background:linear-gradient(135deg,var(--violet),var(--violet-l));color:#fff}
+.btn2-v:hover{box-shadow:0 8px 20px rgba(124,58,237,0.35);transform:translateY(-1px)}
+.btn2-g{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted2)}
+.btn2-g:hover{color:var(--text);border-color:var(--border2);background:rgba(255,255,255,0.09)}
+.btn2-em{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);color:#34d399}
+.btn2-em:hover{background:rgba(16,185,129,0.25)}
+
+/* PROGRESS */
+.prog{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(0.34,1.56,0.64,1)}
+
+/* ACTIVITY */
+.act-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.act-item:last-child{border-bottom:none}
+.act-bullet{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-text{flex:1;font-size:13px}
+.act-when{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* TIMELINE */
+.tl2{display:flex;flex-direction:column;gap:0}
+.tl2-item{display:flex;gap:14px;padding-bottom:16px}
+.tl2-item:last-child{padding-bottom:0}
+.tl2-track{display:flex;flex-direction:column;align-items:center}
+.tl2-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--violet);background:var(--bg);flex-shrink:0}
+.tl2-line{width:2px;flex:1;background:rgba(124,58,237,0.2);margin:4px 0}
+.tl2-item:last-child .tl2-line{display:none}
+.tl2-time{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:1px}
+.tl2-name{font-size:13px;font-weight:600}
+.tl2-meta{font-size:11px;color:var(--muted2)}
+
+/* VITALS */
+.vitals-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vital-box{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.vb-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;margin-bottom:3px}
+.vb-label{font-size:11px;color:var(--muted)}
+.vb-unit{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* DONUT */
+.donut-container{display:flex;align-items:center;gap:24px}
+.dleg{flex:1;display:flex;flex-direction:column;gap:9px}
+.dl-item{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.dl-left{display:flex;align-items:center;gap:7px}
+.dl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.dl-pct{font-family:'JetBrains Mono',monospace;color:var(--muted2);font-size:11px}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:500;display:none;align-items:center;justify-content:center}
+.moverlay.open{display:flex}
+.mbox{background:#110c1f;border:1px solid var(--border2);border-radius:20px;width:560px;max-width:90vw;max-height:85vh;overflow-y:auto;animation:pgFade 0.25s ease}
+.mbox-head{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mbox-title{font-size:16px;font-weight:700}
+.mbox-close{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.mbox-close:hover{color:var(--text);background:rgba(255,255,255,0.1)}
+.mbox-body{padding:26px}
+.mbox-foot{padding:16px 26px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* FORMS */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg.full{grid-column:1/-1}
+.fg label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px}
+.fg input,.fg select,.fg textarea{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 14px;color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:all 0.2s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(124,58,237,0.5);background:rgba(124,58,237,0.05)}
+.fg select option{background:#110c1f}
+.fg textarea{resize:vertical;min-height:80px}
+
+/* TOAST */
+.toast2{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:#1a1130;border:1px solid rgba(124,58,237,0.4);border-radius:12px;
+  padding:14px 20px;font-size:13px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.4),0 0 0 1px rgba(124,58,237,0.1);
+  transform:translateY(80px);opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  max-width:320px;
+}
+.toast2.show{transform:translateY(0);opacity:1}
+.toast2-icon{width:24px;height:24px;border-radius:50%;background:rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+/* DOCTOR SCHEDULE */
+.ds2-item{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,0.025);border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;margin-bottom:8px;transition:all 0.2s;
+}
+.ds2-item:last-child{margin-bottom:0}
+.ds2-item:hover{border-color:var(--border2);background:rgba(255,255,255,0.04)}
+.ds2-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);width:52px}
+.ds2-name{font-size:13px;font-weight:600}
+.ds2-type{font-size:11px;color:var(--muted2)}
+
+/* PATIENT APPT CARDS */
+.pa-card{
+  display:flex;align-items:center;gap:16px;
+  background:rgba(255,255,255,0.025);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:all 0.2s;
+}
+.pa-card:hover{border-color:rgba(124,58,237,0.3);transform:translateX(3px)}
+.pa-date{
+  min-width:52px;text-align:center;background:rgba(124,58,237,0.15);
+  border:1px solid rgba(124,58,237,0.25);border-radius:10px;padding:8px 6px;
+}
+.pa-day{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--violet-ll);line-height:1}
+.pa-mon{font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+
+/* BAR CHART */
+.bars{display:flex;align-items:flex-end;gap:8px;height:160px}
+.bar2{flex:1;border-radius:6px 6px 0 0;position:relative;cursor:pointer;transition:opacity 0.2s}
+.bar2:hover{opacity:0.75}
+.bar2-tip{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1a1130;border:1px solid var(--border2);padding:5px 9px;border-radius:7px;font-size:11px;white-space:nowrap;opacity:0;transition:opacity 0.2s;margin-bottom:6px;font-family:'JetBrains Mono',monospace;pointer-events:none}
+.bar2:hover .bar2-tip{opacity:1}
+.bar2-labels{display:flex;gap:8px;margin-top:8px}
+.bl{flex:1;text-align:center;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(124,58,237,0.3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(124,58,237,0.5)}
+
+@media(max-width:900px){
+  .sg{grid-template-columns:1fr 1fr}
+  .g2,.g3{grid-template-columns:1fr}
+  .tn-search{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="loginScreen">
+  <div class="login-particles">
+    <div class="lp-ring"></div>
+    <div class="lp-ring"></div>
+    <div class="lp-ring"></div>
+  </div>
+  <div class="login-container">
+    <!-- Visual Panel -->
+    <div class="login-visual">
+      <div class="lv-brand">
+        <div class="lv-logo">Pulse<span>Core</span></div>
+        <div class="lv-sub">Hospital Management System</div>
+      </div>
+      <div class="lv-title">Smart care,<br>seamless control.</div>
+      <div class="lv-desc">A unified platform for administrators, doctors and patients — built for modern healthcare.</div>
+
+      <div class="role-pills">
+        <div class="role-pill active" data-r="admin" onclick="selRole('admin',this)">
+          <div class="rp-icon">🛡️</div>
+          <div class="rp-info"><div class="rp-name">Administrator</div><div class="rp-desc">Full system access</div></div>
+          <div class="rp-check">✓</div>
+        </div>
+        <div class="role-pill" data-r="doctor" onclick="selRole('doctor',this)">
+          <div class="rp-icon">🩺</div>
+          <div class="rp-info"><div class="rp-name">Doctor</div><div class="rp-desc">Clinical portal</div></div>
+          <div class="rp-check"></div>
+        </div>
+        <div class="role-pill" data-r="patient" onclick="selRole('patient',this)">
+          <div class="rp-icon">💊</div>
+          <div class="rp-info"><div class="rp-name">Patient</div><div class="rp-desc">Health dashboard</div></div>
+          <div class="rp-check"></div>
+        </div>
+      </div>
+
+      <div class="lv-secure">🔐 JWT · Role-Based Access · HIPAA Compliant</div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="login-form-panel">
+      <div class="lf-title" id="lf-title">Admin Login</div>
+      <div class="lf-sub" id="lf-sub">Access the full hospital management system</div>
+
+      <div class="demo-box" id="demo-box">
+        <div class="demo-label">Demo credentials</div>
+        <div class="demo-row"><span class="demo-k">Email</span><span class="demo-v" id="d-email" onclick="autofill()">admin@pulsecore.com</span></div>
+        <div class="demo-row"><span class="demo-k">Password</span><span class="demo-v" id="d-pass" onclick="autofill()">admin123</span></div>
+        <div class="demo-hint">↑ click to auto-fill</div>
+      </div>
+
+      <div class="lf-inputs">
+        <div class="input-grp">
+          <label>Email address</label>
+          <div style="position:relative">
+            <span class="input-ico" style="bottom:13px">✉</span>
+            <input class="lf-input" type="email" id="lf-email" placeholder="you@hospital.com">
+          </div>
+        </div>
+        <div class="input-grp">
+          <label>Password</label>
+          <div style="position:relative">
+            <span class="input-ico" style="bottom:13px">🔐</span>
+            <input class="lf-input" type="password" id="lf-pass" placeholder="Enter your password">
+            <span class="pass-eye" onclick="toggleP()">👁</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="lf-err" class="lf-err">Incorrect email or password. Try again.</div>
+
+      <div class="lf-meta">
+        <label class="lf-remember"><input type="checkbox"> Remember me</label>
+        <span class="lf-forgot" onclick="toast2('Password reset email sent!')">Forgot password?</span>
+      </div>
+
+      <button class="btn-signin" id="signin-btn" onclick="doSignin()">Sign in as Administrator</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL ==================== -->
+<div id="appShell">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="tn-brand">
+      <div class="pulse-ring"></div>
+      <div class="tn-logo">Pulse<span>Core</span></div>
+    </div>
+    <div class="tn-tabs" id="tnTabs">
+      <!-- rendered by JS -->
+    </div>
+    <div class="tn-right">
+      <div class="tn-search">
+        <span style="color:var(--muted);font-size:13px">⌕</span>
+        <input placeholder="Search...">
+      </div>
+      <div class="tn-icon-btn" onclick="toast2('3 new notifications')">🔔<span class="notif-dot"></span></div>
+      <div class="tn-user" id="tn-user">
+        <div class="tn-av" id="tn-av" style="background:linear-gradient(135deg,var(--violet),var(--pink))">AD</div>
+        <div>
+          <div class="tn-uname" id="tn-uname">Admin</div>
+          <div class="tn-urole" id="tn-urole">Administrator</div>
+        </div>
+      </div>
+      <span class="role-tag admin" id="role-tag">🛡️ Admin</span>
+      <button class="btn-logout2" onclick="signout()">⏻ Logout</button>
+    </div>
+  </nav>
+
+  <!-- PAGES -->
+  <div class="app-body">
+
+    <!-- DASHBOARD (Admin) -->
+    <div class="pg" id="pg-dashboard">
+      <div class="ph">
+        <div><div class="ph-title">Dashboard</div><div class="ph-sub">Wednesday, February 25, 2026 · Good afternoon!</div></div>
+        <div class="ph-actions">
+          <button class="btn2 btn2-g">↗ Export</button>
+          <button class="btn2 btn2-v" onclick="openM('m-appt')">+ New Appointment</button>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sc v-sc"><div class="sc-glow"></div><div class="sc-icon">👥</div><div class="sc-label">Total Patients</div><div class="sc-val">1,284</div><div class="sc-delta">↑ 12 this week</div></div>
+        <div class="sc g-sc"><div class="sc-glow"></div><div class="sc-icon">📅</div><div class="sc-label">Today's Appts</div><div class="sc-val">38</div><div class="sc-delta">5 pending</div></div>
+        <div class="sc p-sc"><div class="sc-glow"></div><div class="sc-icon">🩺</div><div class="sc-label">Active Doctors</div><div class="sc-val">24</div><div class="sc-delta">3 on leave</div></div>
+        <div class="sc a-sc"><div class="sc-glow"></div><div class="sc-icon">💰</div><div class="sc-label">Revenue (Month)</div><div class="sc-val">$84.2K</div><div class="sc-delta">↑ 8.3% vs prev</div></div>
+      </div>
+
+      <div class="g2" style="margin-bottom:18px">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">📊 Weekly Appointments</div><span class="chip ch-v">This Week</span></div>
+          <div class="gc-body">
+            <div class="bars" id="wb-bars"></div>
+            <div class="bar2-labels" id="wb-labels"></div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">🕐 Today's Schedule</div><button class="btn2 btn2-g" style="padding:5px 12px;font-size:12px" onclick="switchPg('appointments')">View all</button></div>
+          <div class="gc-body" style="padding:16px 20px">
+            <div class="tl2">
+              <div class="tl2-item"><div class="tl2-track"><div class="tl2-dot" style="border-color:var(--emerald)"></div><div class="tl2-line"></div></div><div><div class="tl2-time">09:00 AM</div><div class="tl2-name">Sarah Johnson</div><div class="tl2-meta">Dr. Emily Chen · General · Rm 201</div></div></div>
+              <div class="tl2-item"><div class="tl2-track"><div class="tl2-dot"></div><div class="tl2-line"></div></div><div><div class="tl2-time">10:30 AM</div><div class="tl2-name">Michael Torres</div><div class="tl2-meta">Dr. James Park · Cardiology · Rm 305</div></div></div>
+              <div class="tl2-item"><div class="tl2-track"><div class="tl2-dot" style="border-color:var(--amber)"></div><div class="tl2-line"></div></div><div><div class="tl2-time">01:00 PM</div><div class="tl2-name">Linda Zhao</div><div class="tl2-meta">Dr. Rachel Kim · Orthopedics · Rm 112</div></div></div>
+              <div class="tl2-item"><div class="tl2-track"><div class="tl2-dot" style="border-color:var(--rose)"></div></div><div><div class="tl2-time">03:15 PM</div><div class="tl2-name">David Osei</div><div class="tl2-meta">Dr. Natasha Obi · Pediatrics · Rm 408</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">🏥 Department Capacity</div></div>
+          <div class="gc-body">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Cardiology</span><span style="color:var(--violet-ll);font-family:JetBrains Mono,monospace;font-size:12px">78%</span></div><div class="prog"><div class="prog-fill" style="width:78%;background:linear-gradient(90deg,var(--violet),var(--violet-l))"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Orthopedics</span><span style="color:var(--emerald);font-family:JetBrains Mono,monospace;font-size:12px">62%</span></div><div class="prog"><div class="prog-fill" style="width:62%;background:linear-gradient(90deg,var(--emerald),#06b6d4)"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Pediatrics</span><span style="color:var(--amber);font-family:JetBrains Mono,monospace;font-size:12px">45%</span></div><div class="prog"><div class="prog-fill" style="width:45%;background:linear-gradient(90deg,var(--amber),var(--rose))"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>General Medicine</span><span style="color:var(--rose);font-family:JetBrains Mono,monospace;font-size:12px">91%</span></div><div class="prog"><div class="prog-fill" style="width:91%;background:linear-gradient(90deg,var(--rose),var(--pink))"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Neurology</span><span style="color:var(--sky);font-family:JetBrains Mono,monospace;font-size:12px">33%</span></div><div class="prog"><div class="prog-fill" style="width:33%;background:linear-gradient(90deg,var(--sky),#818cf8)"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">⚡ Live Activity</div><span class="chip ch-g" style="font-size:10px">● Live</span></div>
+          <div class="gc-body" style="padding:12px 20px">
+            <div class="act-item"><div class="act-bullet" style="background:var(--emerald)"></div><div class="act-text">New patient <b>Maria Garcia</b> registered</div><div class="act-when">2m</div></div>
+            <div class="act-item"><div class="act-bullet" style="background:var(--violet-ll)"></div><div class="act-text">Invoice <b>#INV-4521</b> paid — $340</div><div class="act-when">8m</div></div>
+            <div class="act-item"><div class="act-bullet" style="background:var(--amber)"></div><div class="act-text">Appt rescheduled by <b>Dr. Park</b></div><div class="act-when">15m</div></div>
+            <div class="act-item"><div class="act-bullet" style="background:var(--sky)"></div><div class="act-text">Lab results uploaded for <b>Thomas Wu</b></div><div class="act-when">32m</div></div>
+            <div class="act-item"><div class="act-bullet" style="background:var(--pink)"></div><div class="act-text">Rx issued by <b>Dr. Emily Chen</b></div><div class="act-when">1h</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="pg" id="pg-appointments">
+      <div class="ph">
+        <div><div class="ph-title">Appointments</div><div class="ph-sub">Manage and schedule patient appointments</div></div>
+        <div class="ph-actions">
+          <div style="display:flex;gap:6px" id="apptFilters">
+            <button class="btn2 btn2-v" style="padding:8px 14px" onclick="fAppt('all',this)">All</button>
+            <button class="btn2 btn2-g" style="padding:8px 14px" onclick="fAppt('scheduled',this)">Scheduled</button>
+            <button class="btn2 btn2-g" style="padding:8px 14px" onclick="fAppt('completed',this)">Completed</button>
+            <button class="btn2 btn2-g" style="padding:8px 14px" onclick="fAppt('cancelled',this)">Cancelled</button>
+          </div>
+          <button class="btn2 btn2-v" onclick="openM('m-appt')">+ New</button>
+        </div>
+      </div>
+      <div class="gc"><div style="overflow-x:auto"><table><thead><tr><th>#ID</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="apptTbody"></tbody></table></div></div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="pg" id="pg-patients">
+      <div class="ph">
+        <div><div class="ph-title">Patients</div><div class="ph-sub">1,284 registered patients in the system</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-patient')">+ Add Patient</button></div>
+      </div>
+      <div class="gc"><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Age/Sex</th><th>Blood</th><th>Phone</th><th>Last Visit</th><th>Status</th></tr></thead><tbody id="patientTbody"></tbody></table></div></div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div class="pg" id="pg-doctors">
+      <div class="ph">
+        <div><div class="ph-title">Medical Staff</div><div class="ph-sub">24 doctors across 6 departments</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-doctor')">+ Add Doctor</button></div>
+      </div>
+      <div class="gc"><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Doctor</th><th>Specialty</th><th>Patients</th><th>Availability</th><th>Rating</th><th>Action</th></tr></thead><tbody id="docTbody"></tbody></table></div></div>
+    </div>
+
+    <!-- PRESCRIPTIONS -->
+    <div class="pg" id="pg-prescriptions">
+      <div class="ph">
+        <div><div class="ph-title">Prescriptions</div><div class="ph-sub">Active medication records</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-rx')">+ New Rx</button></div>
+      </div>
+      <div class="gc"><div style="overflow-x:auto"><table><thead><tr><th>Rx ID</th><th>Patient</th><th>Doctor</th><th>Medication</th><th>Dosage</th><th>Duration</th><th>Status</th></tr></thead><tbody id="rxTbody"></tbody></table></div></div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="pg" id="pg-billing">
+      <div class="ph">
+        <div><div class="ph-title">Billing & Invoices</div><div class="ph-sub">Track payments and revenue</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-invoice')">+ New Invoice</button></div>
+      </div>
+      <div class="sg" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc g-sc"><div class="sc-glow"></div><div class="sc-label">Collected</div><div class="sc-val" style="font-size:24px">$61.4K</div><div class="sc-delta">72.9% of total</div></div>
+        <div class="sc a-sc"><div class="sc-glow"></div><div class="sc-label">Pending</div><div class="sc-val" style="font-size:24px">$18.2K</div><div class="sc-delta">12 invoices</div></div>
+        <div class="sc p-sc"><div class="sc-glow"></div><div class="sc-label">Overdue</div><div class="sc-val" style="font-size:24px">$4.6K</div><div class="sc-delta">5 invoices</div></div>
+      </div>
+      <div class="gc"><div style="overflow-x:auto"><table><thead><tr><th>Invoice</th><th>Patient</th><th>Service</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="invTbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="pg" id="pg-analytics">
+      <div class="ph"><div><div class="ph-title">Analytics</div><div class="ph-sub">Performance insights and hospital metrics</div></div></div>
+      <div class="sg" style="margin-bottom:24px">
+        <div class="sc v-sc"><div class="sc-glow"></div><div class="sc-label">Bed Occupancy</div><div class="sc-val">73%</div><div class="sc-delta">↑ 5% vs last month</div></div>
+        <div class="sc g-sc"><div class="sc-glow"></div><div class="sc-label">Satisfaction</div><div class="sc-val">94%</div><div class="sc-delta">842 reviews</div></div>
+        <div class="sc a-sc"><div class="sc-glow"></div><div class="sc-label">Avg Wait</div><div class="sc-val">18m</div><div class="sc-delta">↓ 3m improvement</div></div>
+        <div class="sc p-sc"><div class="sc-glow"></div><div class="sc-label">Readmission</div><div class="sc-val">4.2%</div><div class="sc-delta">Below 5% target ✓</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">📈 Monthly Revenue</div></div>
+          <div class="gc-body">
+            <div class="bars" id="rev-bars"></div>
+            <div class="bar2-labels" id="rev-labels"></div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">🏥 Cases by Dept</div></div>
+          <div class="gc-body">
+            <div class="donut-container">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="18"/>
+                <circle cx="55" cy="55" r="44" fill="none" stroke="#7c3aed" stroke-width="18" stroke-dasharray="110 167" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+                <circle cx="55" cy="55" r="44" fill="none" stroke="#10b981" stroke-width="18" stroke-dasharray="73 204" stroke-dashoffset="-110" transform="rotate(-90 55 55)"/>
+                <circle cx="55" cy="55" r="44" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="46 231" stroke-dashoffset="-183" transform="rotate(-90 55 55)"/>
+                <circle cx="55" cy="55" r="44" fill="none" stroke="#f43f5e" stroke-width="18" stroke-dasharray="28 249" stroke-dashoffset="-229" transform="rotate(-90 55 55)"/>
+                <text x="55" y="59" text-anchor="middle" fill="white" font-size="13" font-family="JetBrains Mono">302</text>
+              </svg>
+              <div class="dleg">
+                <div class="dl-item"><div class="dl-left"><div class="dl-dot" style="background:#7c3aed"></div>General</div><span class="dl-pct">40%</span></div>
+                <div class="dl-item"><div class="dl-left"><div class="dl-dot" style="background:#10b981"></div>Cardiology</div><span class="dl-pct">26%</span></div>
+                <div class="dl-item"><div class="dl-left"><div class="dl-dot" style="background:#f59e0b"></div>Orthopedics</div><span class="dl-pct">16%</span></div>
+                <div class="dl-item"><div class="dl-left"><div class="dl-dot" style="background:#f43f5e"></div>Pediatrics</div><span class="dl-pct">10%</span></div>
+                <div class="dl-item"><div class="dl-left"><div class="dl-dot" style="background:#5a6e80"></div>Others</div><span class="dl-pct">8%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">🧬 Top Diagnoses</div></div>
+          <div class="gc-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Hypertension</span><span style="color:var(--violet-ll);font-family:JetBrains Mono,monospace;font-size:12px">72%</span></div><div class="prog"><div class="prog-fill" style="width:72%;background:linear-gradient(90deg,var(--violet),var(--pink))"></div></div></div>
+              <div style="font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Diabetes T2</span><span style="color:var(--emerald);font-family:JetBrains Mono,monospace;font-size:12px">58%</span></div><div class="prog"><div class="prog-fill" style="width:58%;background:linear-gradient(90deg,var(--emerald),var(--sky))"></div></div></div>
+              <div style="font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Respiratory</span><span style="color:var(--amber);font-family:JetBrains Mono,monospace;font-size:12px">44%</span></div><div class="prog"><div class="prog-fill" style="width:44%;background:linear-gradient(90deg,var(--amber),var(--rose))"></div></div></div>
+              <div style="font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Fractures</span><span style="color:var(--sky);font-family:JetBrains Mono,monospace;font-size:12px">31%</span></div><div class="prog"><div class="prog-fill" style="width:31%;background:linear-gradient(90deg,var(--sky),#818cf8)"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">⭐ Doctor Performance</div></div>
+          <div class="gc-body" style="padding:12px 16px">
+            <table>
+              <thead><tr><th>Doctor</th><th>Dept</th><th>Patients</th><th>Rating</th></tr></thead>
+              <tbody>
+                <tr><td>Dr. Emily Chen</td><td><span class="chip ch-v">General</span></td><td>142</td><td style="color:var(--amber);font-family:JetBrains Mono,monospace">★4.9</td></tr>
+                <tr><td>Dr. James Park</td><td><span class="chip ch-r">Cardio</span></td><td>128</td><td style="color:var(--amber);font-family:JetBrains Mono,monospace">★4.8</td></tr>
+                <tr><td>Dr. Rachel Kim</td><td><span class="chip ch-g">Ortho</span></td><td>97</td><td style="color:var(--amber);font-family:JetBrains Mono,monospace">★4.7</td></tr>
+                <tr><td>Dr. Natasha Obi</td><td><span class="chip ch-a">Peds</span></td><td>84</td><td style="color:var(--amber);font-family:JetBrains Mono,monospace">★4.9</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTOR PORTAL -->
+    <div class="pg" id="pg-doctor-home">
+      <div class="ph">
+        <div><div class="ph-title">Good morning, Dr. Emily Chen 👋</div><div class="ph-sub">General Medicine · License MD-00142 · Wednesday Feb 25</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-rx')">+ New Prescription</button></div>
+      </div>
+      <div class="sg" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
+        <div class="sc g-sc"><div class="sc-glow"></div><div class="sc-label">Today's Patients</div><div class="sc-val">8</div><div class="sc-delta">2 pending</div></div>
+        <div class="sc v-sc"><div class="sc-glow"></div><div class="sc-label">Total My Patients</div><div class="sc-val">142</div><div class="sc-delta">↑ 4 this week</div></div>
+        <div class="sc a-sc"><div class="sc-glow"></div><div class="sc-label">Prescriptions</div><div class="sc-val">23</div><div class="sc-delta">This month</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">📅 Today's Appointments</div><span class="chip ch-g">8 patients</span></div>
+          <div class="gc-body" style="padding:14px 18px">
+            <div class="ds2-item"><div class="ds2-time">09:00</div><div style="flex:1"><div class="ds2-name">Sarah Johnson</div><div class="ds2-type">General Checkup · Rm 201</div></div><span class="chip ch-g">Done</span></div>
+            <div class="ds2-item"><div class="ds2-time">10:30</div><div style="flex:1"><div class="ds2-name">Emily Wu</div><div class="ds2-type">Follow-up · Rm 201</div></div><span class="chip ch-v">Now</span></div>
+            <div class="ds2-item"><div class="ds2-time">11:30</div><div style="flex:1"><div class="ds2-name">Maria Garcia</div><div class="ds2-type">New Patient · Rm 201</div></div><span class="chip ch-gray">Next</span></div>
+            <div class="ds2-item"><div class="ds2-time">14:00</div><div style="flex:1"><div class="ds2-name">Thomas Wu</div><div class="ds2-type">Lab Results · Rm 201</div></div><span class="chip ch-gray">Next</span></div>
+            <div class="ds2-item"><div class="ds2-time">15:30</div><div style="flex:1"><div class="ds2-name">Clara Osei</div><div class="ds2-type">Consultation · Rm 201</div></div><span class="chip ch-gray">Next</span></div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">👥 Recent Patients</div></div>
+          <div class="gc-body" style="padding:12px 16px">
+            <table>
+              <thead><tr><th>Patient</th><th>Last Visit</th><th>Diagnosis</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><b>Sarah Johnson</b></td><td>Today</td><td>Hypertension</td><td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Patient record opened')">View</button></td></tr>
+                <tr><td><b>Emily Wu</b></td><td>Feb 24</td><td>Infection</td><td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Patient record opened')">View</button></td></tr>
+                <tr><td><b>Thomas Wu</b></td><td>Feb 20</td><td>Diabetes T2</td><td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Patient record opened')">View</button></td></tr>
+                <tr><td><b>Maria Garcia</b></td><td>Feb 18</td><td>New Patient</td><td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Patient record opened')">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="gc">
+        <div class="gc-head"><div class="gc-title">📊 My Performance This Month</div></div>
+        <div class="gc-body">
+          <div class="g3">
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><span>Appts Completed</span><span style="color:var(--emerald);font-family:JetBrains Mono,monospace;font-size:12px">87%</span></div><div class="prog"><div class="prog-fill" style="width:87%;background:linear-gradient(90deg,var(--emerald),var(--sky))"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><span>Patient Satisfaction</span><span style="color:var(--violet-ll);font-family:JetBrains Mono,monospace;font-size:12px">94%</span></div><div class="prog"><div class="prog-fill" style="width:94%;background:linear-gradient(90deg,var(--violet),var(--pink))"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><span>Rx Accuracy</span><span style="color:var(--amber);font-family:JetBrains Mono,monospace;font-size:12px">100%</span></div><div class="prog"><div class="prog-fill" style="width:100%;background:linear-gradient(90deg,var(--amber),var(--rose))"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT PORTAL -->
+    <div class="pg" id="pg-patient-home">
+      <div class="ph">
+        <div><div class="ph-title">Hello, Sarah Johnson 🌸</div><div class="ph-sub">Patient ID: P-001 · Blood: O+ · DOB: 1991-03-14</div></div>
+        <div class="ph-actions"><button class="btn2 btn2-v" onclick="openM('m-appt')">📅 Book Appointment</button></div>
+      </div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">📅 My Appointments</div></div>
+          <div class="gc-body" style="padding:14px 18px">
+            <div class="pa-card" style="border-color:rgba(16,185,129,0.3)">
+              <div class="pa-date"><div class="pa-day">25</div><div class="pa-mon">Feb</div></div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:600">General Checkup</div><div style="font-size:12px;color:var(--muted2)">Dr. Emily Chen · 09:00 AM · Rm 201</div></div>
+              <span class="chip ch-g">Today</span>
+            </div>
+            <div class="pa-card">
+              <div class="pa-date"><div class="pa-day">10</div><div class="pa-mon">Mar</div></div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:600">BP Follow-up</div><div style="font-size:12px;color:var(--muted2)">Dr. Emily Chen · 10:00 AM</div></div>
+              <span class="chip ch-v">Upcoming</span>
+            </div>
+            <div class="pa-card" style="opacity:0.6">
+              <div class="pa-date" style="background:rgba(255,255,255,0.04);border-color:var(--border)"><div class="pa-day" style="color:var(--muted)">14</div><div class="pa-mon">Jan</div></div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:600">Annual Physical</div><div style="font-size:12px;color:var(--muted2)">Dr. Emily Chen · Completed</div></div>
+              <span class="chip ch-gray">Past</span>
+            </div>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">❤️ My Vitals</div><span class="chip ch-g" style="font-size:10px">Updated today</span></div>
+          <div class="gc-body">
+            <div class="vitals-row" style="margin-bottom:14px">
+              <div class="vital-box"><div class="vb-val" style="color:var(--rose)">138/88</div><div class="vb-label">Blood Pressure</div><div class="vb-unit">mmHg</div></div>
+              <div class="vital-box"><div class="vb-val" style="color:var(--emerald)">72</div><div class="vb-label">Heart Rate</div><div class="vb-unit">bpm</div></div>
+              <div class="vital-box"><div class="vb-val" style="color:var(--violet-ll)">37.1</div><div class="vb-label">Temperature</div><div class="vb-unit">°C</div></div>
+            </div>
+            <div class="vitals-row">
+              <div class="vital-box"><div class="vb-val" style="color:var(--amber)">64</div><div class="vb-label">Weight</div><div class="vb-unit">kg</div></div>
+              <div class="vital-box"><div class="vb-val" style="color:var(--sky)">98%</div><div class="vb-label">O₂ Saturation</div><div class="vb-unit">SpO₂</div></div>
+              <div class="vital-box"><div class="vb-val" style="color:var(--pink)">22.1</div><div class="vb-label">BMI</div><div class="vb-unit">kg/m²</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">💊 My Medications</div></div>
+          <div class="gc-body" style="padding:12px 16px">
+            <table>
+              <thead><tr><th>Medication</th><th>Dosage</th><th>Duration</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><b>Lisinopril 10mg</b></td><td>1x daily</td><td>30 days</td><td><span class="chip ch-g">Active</span></td></tr>
+                <tr><td><b>Aspirin 81mg</b></td><td>1x daily</td><td>Ongoing</td><td><span class="chip ch-g">Active</span></td></tr>
+                <tr><td><b>Vitamin D 1000IU</b></td><td>1x daily</td><td>60 days</td><td><span class="chip ch-g">Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="gc">
+          <div class="gc-head"><div class="gc-title">🧾 My Bills</div></div>
+          <div class="gc-body" style="padding:12px 16px">
+            <table>
+              <thead><tr><th>Invoice</th><th>Service</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--violet-ll)">INV-4522</td><td>Consultation</td><td>$120</td><td><span class="chip ch-g">Paid</span></td></tr>
+                <tr><td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--violet-ll)">INV-4498</td><td>Lab Tests</td><td>$210</td><td><span class="chip ch-g">Paid</span></td></tr>
+                <tr><td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--violet-ll)">INV-4510</td><td>Physical Exam</td><td>$90</td><td><span class="chip ch-a">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-body -->
+</div><!-- /appShell -->
+
+<!-- MODALS -->
+<div class="moverlay" id="m-appt">
+  <div class="mbox">
+    <div class="mbox-head"><div class="mbox-title">📅 Schedule Appointment</div><button class="mbox-close" onclick="closeM('m-appt')">✕</button></div>
+    <div class="mbox-body"><div class="fgrid">
+      <div class="fg"><label>Patient</label><select><option>Sarah Johnson</option><option>Michael Torres</option><option>Linda Zhao</option><option>David Osei</option></select></div>
+      <div class="fg"><label>Doctor</label><select><option>Dr. Emily Chen</option><option>Dr. James Park</option><option>Dr. Rachel Kim</option><option>Dr. Natasha Obi</option></select></div>
+      <div class="fg"><label>Date</label><input type="date"></div>
+      <div class="fg"><label>Time</label><input type="time"></div>
+      <div class="fg"><label>Department</label><select><option>General</option><option>Cardiology</option><option>Orthopedics</option><option>Pediatrics</option></select></div>
+      <div class="fg"><label>Room</label><input type="text" placeholder="e.g. Room 201"></div>
+      <div class="fg full"><label>Notes</label><textarea placeholder="Reason for visit or notes..."></textarea></div>
+    </div></div>
+    <div class="mbox-foot"><button class="btn2 btn2-g" onclick="closeM('m-appt')">Cancel</button><button class="btn2 btn2-v" onclick="saveM('m-appt','Appointment scheduled!')">Schedule</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-patient">
+  <div class="mbox">
+    <div class="mbox-head"><div class="mbox-title">👤 Register Patient</div><button class="mbox-close" onclick="closeM('m-patient')">✕</button></div>
+    <div class="mbox-body"><div class="fgrid">
+      <div class="fg"><label>First Name</label><input type="text" placeholder="John"></div>
+      <div class="fg"><label>Last Name</label><input type="text" placeholder="Doe"></div>
+      <div class="fg"><label>Date of Birth</label><input type="date"></div>
+      <div class="fg"><label>Gender</label><select><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fg"><label>Blood Type</label><select><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+      <div class="fg"><label>Phone</label><input type="tel" placeholder="+1 555 000 0000"></div>
+      <div class="fg full"><label>Address</label><input type="text" placeholder="123 Main St, City, State"></div>
+      <div class="fg full"><label>Medical History / Allergies</label><textarea placeholder="Known conditions, allergies..."></textarea></div>
+    </div></div>
+    <div class="mbox-foot"><button class="btn2 btn2-g" onclick="closeM('m-patient')">Cancel</button><button class="btn2 btn2-v" onclick="saveM('m-patient','Patient registered!')">Register</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-doctor">
+  <div class="mbox">
+    <div class="mbox-head"><div class="mbox-title">🩺 Add Doctor</div><button class="mbox-close" onclick="closeM('m-doctor')">✕</button></div>
+    <div class="mbox-body"><div class="fgrid">
+      <div class="fg"><label>Full Name</label><input type="text" placeholder="Dr. Jane Doe"></div>
+      <div class="fg"><label>Specialty</label><select><option>General Medicine</option><option>Cardiology</option><option>Orthopedics</option><option>Pediatrics</option><option>Neurology</option></select></div>
+      <div class="fg"><label>License No.</label><input type="text" placeholder="MD-00000"></div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="doctor@hospital.com"></div>
+      <div class="fg"><label>Phone</label><input type="tel" placeholder="+1 555 000 0000"></div>
+      <div class="fg"><label>Availability</label><select><option>Full Time</option><option>Part Time</option><option>On Call</option></select></div>
+    </div></div>
+    <div class="mbox-foot"><button class="btn2 btn2-g" onclick="closeM('m-doctor')">Cancel</button><button class="btn2 btn2-v" onclick="saveM('m-doctor','Doctor added!')">Add Doctor</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-rx">
+  <div class="mbox">
+    <div class="mbox-head"><div class="mbox-title">💊 New Prescription</div><button class="mbox-close" onclick="closeM('m-rx')">✕</button></div>
+    <div class="mbox-body"><div class="fgrid">
+      <div class="fg"><label>Patient</label><select><option>Sarah Johnson</option><option>Michael Torres</option><option>Emily Wu</option></select></div>
+      <div class="fg"><label>Doctor</label><select><option>Dr. Emily Chen</option><option>Dr. James Park</option></select></div>
+      <div class="fg"><label>Medication</label><input type="text" placeholder="e.g. Amoxicillin 500mg"></div>
+      <div class="fg"><label>Dosage</label><input type="text" placeholder="e.g. 1 tablet 3x daily"></div>
+      <div class="fg"><label>Duration</label><input type="text" placeholder="e.g. 7 days"></div>
+      <div class="fg"><label>Refills</label><input type="number" min="0" placeholder="0"></div>
+      <div class="fg full"><label>Instructions</label><textarea placeholder="Take with food, avoid alcohol..."></textarea></div>
+    </div></div>
+    <div class="mbox-foot"><button class="btn2 btn2-g" onclick="closeM('m-rx')">Cancel</button><button class="btn2 btn2-v" onclick="saveM('m-rx','Prescription issued!')">Issue</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-invoice">
+  <div class="mbox">
+    <div class="mbox-head"><div class="mbox-title">🧾 Create Invoice</div><button class="mbox-close" onclick="closeM('m-invoice')">✕</button></div>
+    <div class="mbox-body"><div class="fgrid">
+      <div class="fg"><label>Patient</label><select><option>Sarah Johnson</option><option>Michael Torres</option><option>Linda Zhao</option></select></div>
+      <div class="fg"><label>Service</label><select><option>Consultation</option><option>Lab Tests</option><option>Surgery</option><option>Physiotherapy</option></select></div>
+      <div class="fg"><label>Amount ($)</label><input type="number" step="0.01" placeholder="0.00"></div>
+      <div class="fg"><label>Due Date</label><input type="date"></div>
+      <div class="fg full"><label>Notes</label><textarea placeholder="Additional billing notes..."></textarea></div>
+    </div></div>
+    <div class="mbox-foot"><button class="btn2 btn2-g" onclick="closeM('m-invoice')">Cancel</button><button class="btn2 btn2-v" onclick="saveM('m-invoice','Invoice created!')">Create</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast2" id="toast2el"><div class="toast2-icon">✓</div><span id="toast2msg"></span></div>
+
+<script>
+// =========== DATA ===========
+const appts = [
+  {id:'APT-001',p:'Sarah Johnson',d:'Dr. Emily Chen',dept:'General',dt:'2026-02-25 09:00',s:'completed'},
+  {id:'APT-002',p:'Michael Torres',d:'Dr. James Park',dept:'Cardiology',dt:'2026-02-25 10:30',s:'scheduled'},
+  {id:'APT-003',p:'Linda Zhao',d:'Dr. Rachel Kim',dept:'Orthopedics',dt:'2026-02-25 13:00',s:'scheduled'},
+  {id:'APT-004',p:'David Osei',d:'Dr. Natasha Obi',dept:'Pediatrics',dt:'2026-02-25 15:15',s:'scheduled'},
+  {id:'APT-005',p:'Emily Wu',d:'Dr. Emily Chen',dept:'General',dt:'2026-02-24 11:00',s:'completed'},
+  {id:'APT-006',p:'Robert Sánchez',d:'Dr. James Park',dept:'Cardiology',dt:'2026-02-23 09:30',s:'cancelled'},
+  {id:'APT-007',p:'Priya Nair',d:'Dr. Rachel Kim',dept:'Orthopedics',dt:'2026-02-26 14:00',s:'scheduled'},
+];
+const patients = [
+  {id:'P-001',n:'Sarah Johnson',age:34,g:'F',b:'O+',ph:'555-0101',lv:'2026-02-25',s:'Active'},
+  {id:'P-002',n:'Michael Torres',age:52,g:'M',b:'A-',ph:'555-0202',lv:'2026-02-25',s:'Active'},
+  {id:'P-003',n:'Linda Zhao',age:28,g:'F',b:'B+',ph:'555-0303',lv:'2026-02-25',s:'Active'},
+  {id:'P-004',n:'David Osei',age:8,g:'M',b:'AB+',ph:'555-0404',lv:'2026-02-25',s:'Active'},
+  {id:'P-005',n:'Emily Wu',age:41,g:'F',b:'O-',ph:'555-0505',lv:'2026-02-24',s:'Active'},
+  {id:'P-006',n:'Robert Sánchez',age:63,g:'M',b:'A+',ph:'555-0606',lv:'2026-02-23',s:'Inactive'},
+  {id:'P-007',n:'Priya Nair',age:30,g:'F',b:'B-',ph:'555-0707',lv:'2026-02-20',s:'Active'},
+];
+const doctors = [
+  {id:'D-001',n:'Dr. Emily Chen',spec:'General Medicine',pts:142,avail:'Available',rat:'4.9'},
+  {id:'D-002',n:'Dr. James Park',spec:'Cardiology',pts:128,avail:'Busy',rat:'4.8'},
+  {id:'D-003',n:'Dr. Rachel Kim',spec:'Orthopedics',pts:97,avail:'Available',rat:'4.7'},
+  {id:'D-004',n:'Dr. Natasha Obi',spec:'Pediatrics',pts:84,avail:'Available',rat:'4.9'},
+  {id:'D-005',n:'Dr. Samuel Koh',spec:'Neurology',pts:61,avail:'On Leave',rat:'4.6'},
+];
+const rxs = [
+  {id:'RX-001',p:'Sarah Johnson',d:'Dr. Emily Chen',med:'Lisinopril 10mg',dos:'1x daily',dur:'30d',s:'Active'},
+  {id:'RX-002',p:'Michael Torres',d:'Dr. James Park',med:'Metoprolol 50mg',dos:'2x daily',dur:'60d',s:'Active'},
+  {id:'RX-003',p:'Linda Zhao',d:'Dr. Rachel Kim',med:'Ibuprofen 400mg',dos:'3x daily',dur:'7d',s:'Completed'},
+  {id:'RX-004',p:'Emily Wu',d:'Dr. Emily Chen',med:'Amoxicillin 500mg',dos:'3x daily',dur:'10d',s:'Active'},
+];
+const invoices = [
+  {id:'INV-4521',p:'Emily Wu',svc:'Lab Tests',amt:'$340',dt:'2026-02-24',s:'Paid'},
+  {id:'INV-4522',p:'Sarah Johnson',svc:'Consultation',amt:'$120',dt:'2026-02-25',s:'Paid'},
+  {id:'INV-4523',p:'Michael Torres',svc:'Cardiology',amt:'$780',dt:'2026-02-25',s:'Pending'},
+  {id:'INV-4524',p:'Linda Zhao',svc:'Physiotherapy',amt:'$450',dt:'2026-02-25',s:'Pending'},
+  {id:'INV-4525',p:'Robert Sánchez',svc:'Radiology',amt:'$620',dt:'2026-02-18',s:'Overdue'},
+];
+
+// =========== HELPERS ===========
+const statusChip = s => {
+  const m={scheduled:'ch-v',completed:'ch-g',cancelled:'ch-r',Active:'ch-g',Inactive:'ch-gray',Available:'ch-g',Busy:'ch-a','On Leave':'ch-r',Paid:'ch-g',Pending:'ch-a',Overdue:'ch-r'};
+  return `<span class="chip ${m[s]||'ch-gray'}">${s}</span>`;
+};
+const avColors=['#7c3aed','#10b981','#f59e0b','#ec4899','#38bdf8','#f43f5e'];
+const avBg=i=>`background:linear-gradient(135deg,${avColors[i%avColors.length]},${avColors[(i+2)%avColors.length]})`;
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+// =========== RENDER TABLES ===========
+function renderAll(){
+  // appointments
+  document.getElementById('apptTbody').innerHTML=appts.map(a=>`<tr>
+    <td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted)">${a.id}</td>
+    <td><b>${a.p}</b></td><td>${a.d}</td>
+    <td><span class="chip ch-v" style="font-size:10px">${a.dept}</span></td>
+    <td style="font-size:12px;color:var(--muted2)">${a.dt}</td>
+    <td>${statusChip(a.s)}</td>
+    <td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Updated')">Edit</button></td>
+  </tr>`).join('');
+
+  // patients
+  document.getElementById('patientTbody').innerHTML=patients.map((p,i)=>`<tr>
+    <td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted)">${p.id}</td>
+    <td><div style="display:flex;align-items:center;gap:10px"><div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;${avBg(i)}">${ini(p.n)}</div><b>${p.n}</b></div></td>
+    <td>${p.age} / ${p.g}</td>
+    <td><span class="chip ch-r" style="font-size:10px">${p.b}</span></td>
+    <td style="font-size:12px;color:var(--muted2)">${p.ph}</td>
+    <td style="font-size:12px">${p.lv}</td>
+    <td>${statusChip(p.s)}</td>
+  </tr>`).join('');
+
+  // doctors
+  document.getElementById('docTbody').innerHTML=doctors.map((d,i)=>`<tr>
+    <td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted)">${d.id}</td>
+    <td><div style="display:flex;align-items:center;gap:10px"><div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;${avBg(i+1)}">${ini(d.n)}</div><b>${d.n}</b></div></td>
+    <td>${d.spec}</td><td>${d.pts}</td>
+    <td>${statusChip(d.avail)}</td>
+    <td style="color:var(--amber);font-family:JetBrains Mono,monospace;font-size:13px">★${d.rat}</td>
+    <td><button class="btn2 btn2-g" style="padding:4px 10px;font-size:11px" onclick="toast2('Profile opened')">View</button></td>
+  </tr>`).join('');
+
+  // rx
+  document.getElementById('rxTbody').innerHTML=rxs.map(r=>`<tr>
+    <td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--violet-ll)">${r.id}</td>
+    <td><b>${r.p}</b></td><td>${r.d}</td>
+    <td>${r.med}</td><td style="font-size:12px;color:var(--muted2)">${r.dos}</td>
+    <td style="font-size:12px">${r.dur}</td><td>${statusChip(r.s)}</td>
+  </tr>`).join('');
+
+  // invoices
+  document.getElementById('invTbody').innerHTML=invoices.map(i=>`<tr>
+    <td style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--violet-ll)">${i.id}</td>
+    <td><b>${i.p}</b></td><td>${i.svc}</td>
+    <td style="font-family:JetBrains Mono,monospace;font-weight:600">${i.amt}</td>
+    <td style="font-size:12px">${i.dt}</td><td>${statusChip(i.s)}</td>
+    <td><button class="btn2 btn2-em" style="padding:4px 10px;font-size:11px" onclick="toast2('Downloading PDF...')">⬇ PDF</button></td>
+  </tr>`).join('');
+}
+
+// =========== CHARTS ===========
+function drawBar(barId, labId, data, colors){
+  const c=document.getElementById(barId);
+  const l=document.getElementById(labId);
+  if(!c||!l) return;
+  const mx=Math.max(...data.map(d=>d.v));
+  c.innerHTML=data.map((d,i)=>`<div class="bar2" style="height:${Math.max((d.v/mx)*140,8)}px;background:${colors[i%colors.length]};opacity:0.85"><div class="bar2-tip">${d.l}: ${d.v}</div></div>`).join('');
+  l.innerHTML=data.map(d=>`<div class="bl">${d.l}</div>`).join('');
+}
+
+// =========== NAV TABS ===========
+const allTabs=[
+  {id:'dashboard',icon:'⬛',label:'Dashboard'},
+  {id:'appointments',icon:'📅',label:'Appointments',count:'5'},
+  {id:'patients',icon:'👤',label:'Patients'},
+  {id:'doctors',icon:'🩺',label:'Doctors'},
+  {id:'prescriptions',icon:'💊',label:'Prescriptions'},
+  {id:'billing',icon:'💳',label:'Billing'},
+  {id:'analytics',icon:'📊',label:'Analytics'},
+];
+const docTabs=[
+  {id:'doctor-home',icon:'🏠',label:'My Dashboard'},
+  {id:'appointments',icon:'📅',label:'My Schedule'},
+  {id:'patients',icon:'👥',label:'My Patients'},
+  {id:'prescriptions',icon:'💊',label:'Prescriptions'},
+  {id:'analytics',icon:'📊',label:'Stats'},
+];
+const patTabs=[
+  {id:'patient-home',icon:'🏠',label:'My Health'},
+  {id:'appointments',icon:'📅',label:'Appointments'},
+  {id:'prescriptions',icon:'💊',label:'Medications'},
+  {id:'billing',icon:'💳',label:'My Bills'},
+];
+
+function buildTabs(tabs, active){
+  return tabs.map(t=>`<div class="tn-tab${t.id===active?' active':''}" onclick="switchPg('${t.id}')">
+    <span style="font-size:13px">${t.icon}</span>${t.label}${t.count?`<span class="tn-tab-count">${t.count}</span>`:''}
+  </div>`).join('');
+}
+
+function switchPg(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('active');
+  // update tabs
+  document.querySelectorAll('.tn-tab').forEach(t=>{
+    t.classList.remove('active');
+    if(t.getAttribute('onclick')===`switchPg('${id}')`) t.classList.add('active');
+  });
+  // draw charts if needed
+  if(id==='dashboard'){
+    drawBar('wb-bars','wb-labels',[{l:'Mon',v:32},{l:'Tue',v:41},{l:'Wed',v:38},{l:'Thu',v:52},{l:'Fri',v:47},{l:'Sat',v:22},{l:'Sun',v:15}],['#7c3aed','#8b5cf6','#a855f7','#c084fc','#9333ea','#7c3aed','#6d28d9']);
+  }
+  if(id==='analytics'){
+    drawBar('rev-bars','rev-labels',[{l:'Aug',v:62},{l:'Sep',v:71},{l:'Oct',v:58},{l:'Nov',v:79},{l:'Dec',v:91},{l:'Jan',v:84},{l:'Feb',v:84}],['#10b981','#059669','#34d399','#10b981','#06b6d4','#0891b2','#10b981']);
+  }
+}
+
+// =========== LOGIN ===========
+const ACCOUNTS={
+  admin:{email:'admin@pulsecore.com',pass:'admin123',name:'Admin',role:'Administrator',tabs:allTabs,home:'dashboard'},
+  doctor:{email:'doctor@pulsecore.com',pass:'doctor123',name:'Dr. Emily Chen',role:'Doctor',tabs:docTabs,home:'doctor-home'},
+  patient:{email:'patient@pulsecore.com',pass:'patient123',name:'Sarah Johnson',role:'Patient',tabs:patTabs,home:'patient-home'},
+};
+let curRole='admin';
+
+function selRole(r,el){
+  curRole=r;
+  document.querySelectorAll('.role-pill').forEach(p=>{p.classList.remove('active');p.querySelector('.rp-check').textContent='';});
+  el.classList.add('active');
+  el.querySelector('.rp-check').textContent='✓';
+  const titles={admin:'Admin Login',doctor:'Doctor Login',patient:'Patient Login'};
+  const subs={admin:'Access the full hospital management system',doctor:'Sign in to your clinical portal',patient:'View your health dashboard'};
+  const emails={admin:'admin@pulsecore.com',doctor:'doctor@pulsecore.com',patient:'patient@pulsecore.com'};
+  const passes={admin:'admin123',doctor:'doctor123',patient:'patient123'};
+  const btnLabels={admin:'Sign in as Administrator',doctor:'Sign in as Doctor',patient:'Sign in as Patient'};
+  document.getElementById('lf-title').textContent=titles[r];
+  document.getElementById('lf-sub').textContent=subs[r];
+  document.getElementById('d-email').textContent=emails[r];
+  document.getElementById('d-pass').textContent=passes[r];
+  const sb=document.getElementById('signin-btn');
+  sb.textContent=btnLabels[r];
+  sb.className='btn-signin'+(r==='doctor'?' green':r==='patient'?' amber':'');
+  const db=document.getElementById('demo-box');
+  db.className='demo-box'+(r==='doctor'?' green':r==='patient'?' amber':'');
+  document.getElementById('lf-err').classList.remove('show');
+}
+
+function autofill(){
+  const a=ACCOUNTS[curRole];
+  document.getElementById('lf-email').value=a.email;
+  document.getElementById('lf-pass').value=a.pass;
+  document.getElementById('lf-err').classList.remove('show');
+}
+function toggleP(){
+  const i=document.getElementById('lf-pass');
+  i.type=i.type==='password'?'text':'password';
+}
+function doSignin(){
+  const email=document.getElementById('lf-email').value.trim();
+  const pass=document.getElementById('lf-pass').value.trim();
+  const a=ACCOUNTS[curRole];
+  const err=document.getElementById('lf-err');
+  if(!email||!pass){err.textContent='Please enter your credentials.';err.classList.add('show');return;}
+  if(email!==a.email||pass!==a.pass){err.textContent='Incorrect email or password.';err.classList.add('show');return;}
+  const btn=document.getElementById('signin-btn');
+  btn.innerHTML='<span class="spinner2"></span>Verifying...';
+  btn.disabled=true;
+  err.classList.remove('show');
+  setTimeout(()=>{
+    btn.innerHTML='✓ Access granted';
+    setTimeout(()=>{
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('visible');
+      setupApp(curRole);
+    },350);
+  },900);
+}
+
+function setupApp(role){
+  const a=ACCOUNTS[role];
+  // update user info
+  document.getElementById('tn-uname').textContent=a.name;
+  document.getElementById('tn-urole').textContent=a.role;
+  document.getElementById('tn-av').textContent=ini(a.name);
+  const avGrads={admin:'linear-gradient(135deg,#7c3aed,#ec4899)',doctor:'linear-gradient(135deg,#10b981,#06b6d4)',patient:'linear-gradient(135deg,#f59e0b,#f43f5e)'};
+  document.getElementById('tn-av').style.background=avGrads[role];
+  // role tag
+  const rt=document.getElementById('role-tag');
+  rt.className='role-tag '+role;
+  const icons={admin:'🛡️',doctor:'🩺',patient:'💊'};
+  rt.textContent=icons[role]+' '+a.role;
+  // tabs
+  document.getElementById('tnTabs').innerHTML=buildTabs(a.tabs,a.home);
+  // show home page
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+a.home).classList.add('active');
+  renderAll();
+  // charts
+  setTimeout(()=>{
+    drawBar('wb-bars','wb-labels',[{l:'Mon',v:32},{l:'Tue',v:41},{l:'Wed',v:38},{l:'Thu',v:52},{l:'Fri',v:47},{l:'Sat',v:22},{l:'Sun',v:15}],['#7c3aed','#8b5cf6','#a855f7','#c084fc','#9333ea','#7c3aed','#6d28d9']);
+    drawBar('rev-bars','rev-labels',[{l:'Aug',v:62},{l:'Sep',v:71},{l:'Oct',v:58},{l:'Nov',v:79},{l:'Dec',v:91},{l:'Jan',v:84},{l:'Feb',v:84}],['#10b981','#059669','#34d399','#10b981','#06b6d4','#0891b2','#10b981']);
+  },100);
+}
+
+function signout(){
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  const btn=document.getElementById('signin-btn');
+  btn.innerHTML='Sign in as Administrator';
+  btn.disabled=false;
+  btn.className='btn-signin';
+  document.getElementById('lf-email').value='';
+  document.getElementById('lf-pass').value='';
+  selRole('admin',document.querySelector('.role-pill[data-r="admin"]'));
+  toast2('Signed out successfully');
+}
+
+// =========== FILTER APPTS ===========
+function fAppt(status,btn){
+  document.querySelectorAll('#apptFilters .btn2').forEach(b=>{b.className='btn2 btn2-g';b.style.padding='8px 14px';});
+  btn.className='btn2 btn2-v';btn.style.padding='8px 14px';
+  document.querySelectorAll('#apptTbody tr').forEach(r=>{
+    const chip=r.querySelector('.chip');
+    const s=chip?.textContent?.toLowerCase();
+    r.style.display=(status==='all'||s===status)?'':'none';
+  });
+}
+
+// =========== MODALS ===========
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function saveM(id,msg){closeM(id);toast2(msg)}
+document.querySelectorAll('.moverlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+
+// =========== TOAST ===========
+let toastTmr;
+function toast2(msg){
+  const t=document.getElementById('toast2el');
+  document.getElementById('toast2msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// =========== KEY LISTENERS ===========
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('lf-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doSignin()});
+  document.getElementById('lf-email').addEventListener('keydown',e=>{if(e.key==='Enter')doSignin()});
+});
+</script>
+</body>
+</html>
